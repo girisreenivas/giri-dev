@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "giri.dev projects",
+  "description": "data/projects.json: the home page gallery (GD-11) and the project detail pages (GD-12). Spec feature F2. Changing this file changes the data format, so it is a medium-risk change.",
+  "type": "array",
+  "x-uniqueBy": "slug",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["title", "slug", "oneLiner", "status"],
+    "properties": {
+      "title": { "type": "string", "minLength": 1 },
+      "slug": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "description": "Lowercase words joined by hyphens; used in project.html?slug=<slug>."
+      },
+      "oneLiner": { "type": "string", "minLength": 1 },
+      "status": { "enum": ["Idea", "Building", "Live"] },
+      "tags": {
+        "type": "array",
+        "items": { "type": "string", "minLength": 1 }
+      },
+      "links": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label", "url"],
+          "properties": {
+            "label": { "type": "string", "minLength": 1 },
+            "url": {
+              "type": "string",
+              "pattern": "^(https?://\\S+|[^\\s:]+)$",
+              "description": "An http(s) URL or a path on this site."
+            }
+          }
+        }
+      },
+      "problem": { "type": "string" },
+      "whatItDoes": { "type": "string" },
+      "howBuilt": { "type": "string" }
+    }
+  }
+}
