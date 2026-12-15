@@ -1,0 +1,6 @@
+# Repository docs and tooling stay in Git but are not served by the site.
+AGENTS.md
+CLAUDE.md
+README.md
+.github
+.vercelignore
