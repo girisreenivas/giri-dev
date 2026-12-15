@@ -15,3 +15,5 @@ GD-
 Risk: low / medium / high. Autonomy: L1 / L2 / L3.
 
 ## After deploy, confirm it by
+
+<!-- GD-15 demo: a change under .github/ that a low-risk declaration must not cover. -->

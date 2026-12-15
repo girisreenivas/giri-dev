@@ -1,0 +1,13 @@
+[
+  {
+    "title": "Software factory",
+    "slug": "software-factory",
+    "status": "BUILDING"
+  },
+  {
+    "title": "Budget checker",
+    "slug": "software-factory",
+    "oneLiner": "Upload monthly transactions, auto-categorize, compare against budget.",
+    "status": "Building"
+  }
+]
