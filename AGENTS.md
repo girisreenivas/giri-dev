@@ -23,20 +23,25 @@ rules below are the short version of the factory rules page.
 - Branch from `main` as `GD-<n>-<short-name>`. Never commit to `main`.
 - Commit messages start with the key: `GD-<n>: <imperative summary>`.
 - Stay inside the work item's boundaries. Touch `.github/workflows/`,
-  `vercel.json` or `.vercelignore` only when the work item says to.
+  `vercel.json`, `.vercelignore`, `package.json` or build configuration only
+  when the work item says to.
 - Vercel builds a preview deployment for every pull request and posts its link
   on the pull request. Previews sit behind a Vercel login, so check your work
   locally.
-- The site is static HTML, CSS and plain JavaScript. No build step, frameworks,
-  npm packages, web fonts or third-party scripts.
-- Check your work locally (`python3 -m http.server 8000`, then open
-  http://localhost:8000): every acceptance criterion, plus no errors in the
-  browser console.
+- The site is React, TypeScript and Tailwind CSS, built with Vite (`npm run
+  build` writes `dist/`). Routes live in `src/App.tsx`; content lives in
+  `data/*.json` and `content/writing/*.md`. Don't add dependencies unless the
+  work item says to; the stack is installed. No third-party scripts, trackers
+  or requests: fonts are self-hosted.
+- Check your work locally: `npm ci`, `npm run dev` for every acceptance
+  criterion with no console errors, then `npm run build` and the checks in
+  `scripts/README.md`.
 
 ## When you are done
 
 1. Push the branch and open a pull request titled `GD-<n>: <summary>`, using
-   the pull request template.
+   the pull request template. Declare the risk honestly: the risk check
+   compares it with the paths you changed.
 2. Comment on the work item: what changed, the pull request link, how you
    checked each acceptance criterion, open questions, and minutes spent.
 3. Log your time on the work item.
@@ -48,8 +53,11 @@ Labels on the work item decide who merges:
 
 | Label | Risk | Who merges |
 | --- | --- | --- |
-| `autonomy-l3` | Low: copy, styling, data entries, a page that touches no shared code | Auto-merge once every check passes |
-| `autonomy-l2` | Medium: shared JavaScript, data formats, page structure | Giri |
-| `autonomy-l1` | High: CI workflows, Vercel configuration, repository settings, secrets, DNS | Giri, after pairing with the agent |
+| `autonomy-l3` | Low: copy, styling, data entries, posts | The agent merges once every check passes |
+| `autonomy-l2` | Medium: components and app code, data formats | Giri |
+| `autonomy-l1` | High: dependencies, build and CI configuration, Vercel, repository settings, secrets, DNS | Giri, after pairing with the agent |
+
+`scripts/risk-policy.json` maps paths to these levels. A pull request with a
+failing check is never merged.
 
 If you think a label is wrong, say so in your comment on the work item.

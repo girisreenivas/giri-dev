@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Browser check for giri.dev: accessibility, console errors and failed requests.
 
-Serves the site locally (only the files Vercel would serve) and opens every page
-in headless Chrome, in light mode and in dark mode. On each page it runs axe-core
+Serves the built site (dist/) the way Vercel does, with client routes falling
+back to index.html, and opens every route in headless Chrome, in light mode and
+in dark mode. Routes come from ROUTES below plus one per entry in the data files. On each page it runs axe-core
 against WCAG 2.1 levels A and AA. The check fails on any accessibility violation,
 any console error or uncaught exception, and any same-origin request that fails.
 
@@ -25,7 +26,7 @@ from urllib.parse import quote, unquote, urlsplit
 from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import sync_playwright
 
-from sitefiles import ROOT, ignore_patterns, is_served, report, site_files, summary
+from sitefiles import ROOT, SITE_DIR, is_app_route, report, site_files, summary
 
 AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]
 # Browsers ask for /favicon.ico on their own, and the site has none yet.
@@ -47,34 +48,37 @@ AXE_RUN = """async (tags) => {
 }"""
 
 
-class SiteHandler(SimpleHTTPRequestHandler):
-    """Serves the repository the way Vercel does: paths in .vercelignore return 404."""
+# Fixed routes, including not-found cases. Data-driven routes are added in page_urls().
+ROUTES = ["/", "/factory", "/projects/no-such-project", "/writing/no-such-post", "/no-such-page"]
 
-    patterns: list[str] = []
+
+class SiteHandler(SimpleHTTPRequestHandler):
+    """Serves dist/ the way vercel.json does: extensionless paths load index.html."""
 
     def send_head(self):  # noqa: ANN201 - signature comes from the base class
-        rel = unquote(urlsplit(self.path).path).lstrip("/")
-        if rel and not is_served(rel.rstrip("/"), self.patterns):
-            self.send_error(404, "Not served")
-            return None
+        path = unquote(urlsplit(self.path).path)
+        if path != "/" and is_app_route(path) and not (SITE_DIR / path.lstrip("/")).exists():
+            self.path = "/index.html"
         return super().send_head()
 
     def log_message(self, format: str, *args: object) -> None:  # noqa: A002 - base class name
         pass
 
 
+def slugs(name: str) -> list[str]:
+    try:
+        entries = json.loads((ROOT / "data" / f"{name}.json").read_text(encoding="utf-8"))
+        return [e["slug"] for e in entries if isinstance(e, dict) and isinstance(e.get("slug"), str)]
+    except (OSError, ValueError, TypeError):
+        return []
+
+
 def page_urls(pages: list[str]) -> list[tuple[str, str]]:
-    """(URL path, source file) for every page, plus a detail page for each project slug."""
-    urls = [("/" if page == "index.html" else "/" + page, page) for page in pages]
-    if "project.html" in pages:
-        slugs: list[str] = []
-        try:
-            projects = json.loads((ROOT / "data" / "projects.json").read_text(encoding="utf-8"))
-            slugs = [p["slug"] for p in projects if isinstance(p, dict) and isinstance(p.get("slug"), str)]
-        except (OSError, ValueError, TypeError):
-            pass
-        urls += [(f"/project.html?slug={quote(slug)}", "project.html") for slug in slugs]
-        urls.append(("/project.html?slug=no-such-project", "project.html"))
+    """(URL path, source file) for every route, plus one page per project and post."""
+    urls = [(route, "dist/index.html") for route in ROUTES]
+    urls += [(f"/projects/{quote(slug)}", "data/projects.json") for slug in slugs("projects")]
+    urls += [(f"/writing/{quote(slug)}", "data/posts.json") for slug in slugs("posts")]
+    urls += [("/" + page, f"dist/{page}") for page in pages if page != "index.html"]
     return urls
 
 
@@ -140,8 +144,7 @@ def main() -> int:
         summary("### Accessibility and console\n\nNo HTML pages found, so there is nothing to check.")
         return 0
 
-    SiteHandler.patterns = ignore_patterns()
-    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SiteHandler, directory=str(ROOT)))
+    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SiteHandler, directory=str(SITE_DIR)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{server.server_address[1]}"
 

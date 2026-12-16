@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Broken-link check for giri.dev.
 
-Every local link and asset reference in the site's HTML must point at a file
-that Vercel serves, and every #fragment must match an id on the target page.
+Every local link and asset reference in the built site's HTML (dist/) must point
+at a file in the build, and every #fragment must match an id on the target page.
+Extensionless paths such as /projects/x are client routes and always load the app.
 
 External links (http, https, mailto and the like) are not fetched. Most of
 the site's outside links go to Jira and a private GitHub repository, which
@@ -18,7 +19,7 @@ import sys
 from html.parser import HTMLParser
 from urllib.parse import unquote, urlsplit
 
-from sitefiles import ROOT, ignore_patterns, is_served, report, site_files, summary
+from sitefiles import SITE_DIR, is_app_route, report, site_files, summary
 
 URL_ATTRIBUTES = {
     ("a", "href"),
@@ -71,7 +72,7 @@ _parsed: dict[str, PageParser] = {}
 def parse(rel: str) -> PageParser:
     if rel not in _parsed:
         parser = PageParser()
-        parser.feed((ROOT / rel).read_text(encoding="utf-8", errors="replace"))
+        parser.feed((SITE_DIR / rel).read_text(encoding="utf-8", errors="replace"))
         parser.close()
         _parsed[rel] = parser
     return _parsed[rel]
@@ -84,7 +85,7 @@ def is_external(url: str) -> bool:
     return scheme in EXTERNAL_SCHEMES
 
 
-def problem_with(page: str, url: str, patterns: list[str]) -> str | None:
+def problem_with(page: str, url: str) -> str | None:
     """Why a local reference on `page` is broken, or None if it resolves."""
     parts = urlsplit(url)
     if parts.scheme:
@@ -96,17 +97,17 @@ def problem_with(page: str, url: str, patterns: list[str]) -> str | None:
         target = path
     else:
         target = posixpath.join(posixpath.dirname("/" + page), path)
+    if path and is_app_route(path):
+        return None
     wants_folder = target.endswith("/")
     # Browsers resolve ../ past the site root to the root, and so does normpath.
     target = posixpath.normpath(target).lstrip("/")
     if target in ("", "."):
         target = "index.html"
-    elif wants_folder or (ROOT / target).is_dir():
+    elif wants_folder or (SITE_DIR / target).is_dir():
         target = posixpath.join(target, "index.html")
-    if not (ROOT / target).is_file():
-        return f"{target} does not exist"
-    if not is_served(target, patterns):
-        return f"{target} is listed in .vercelignore, so the site does not serve it"
+    if not (SITE_DIR / target).is_file():
+        return f"{target} is not in the build"
     fragment = unquote(parts.fragment)
     if fragment and fragment != "top" and target.endswith(".html"):
         if fragment not in parse(target).anchors:
@@ -115,7 +116,6 @@ def problem_with(page: str, url: str, patterns: list[str]) -> str | None:
 
 
 def main() -> int:
-    patterns = ignore_patterns()
     pages = site_files(".html")
     if not pages:
         summary("### Broken links\n\nNo HTML pages found, so there is nothing to check.")
@@ -131,10 +131,10 @@ def main() -> int:
                 external += 1
                 continue
             local += 1
-            problem = problem_with(page, url, patterns)
+            problem = problem_with(page, url)
             if problem:
                 broken.append((page, line, url, problem))
-                report("error", f"Broken link {url}: {problem}", file=page, line=line, title="Broken link")
+                report("error", f"Broken link {url}: {problem}", file=f"dist/{page}", line=line, title="Broken link")
 
     lines = [
         "### Broken links",

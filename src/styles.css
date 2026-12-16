@@ -1,0 +1,22 @@
+/* Tailwind v4 entry. The panes design (GD-14) brings the tokens and palettes. */
+@import "tailwindcss";
+
+@layer base {
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.5;
+  }
+
+  .site-header,
+  main,
+  .site-footer {
+    max-width: 44rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem;
+  }
+
+  h1 { font-size: 2rem; font-weight: 700; }
+  h2 { font-size: 1.5rem; font-weight: 700; }
+  a { text-decoration: underline; }
+}
