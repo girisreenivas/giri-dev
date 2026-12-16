@@ -16,5 +16,77 @@
     "risk": "high",
     "prOpened": "2026-12-15T17:17:45Z",
     "prMerged": "2026-12-16T04:54:33Z"
+  },
+  {
+    "key": "GD-18",
+    "summary": "Move the site to React, Vite and TypeScript",
+    "agent": "Claude (cloud agent)",
+    "reviewer": "Giri",
+    "risk": "high",
+    "prOpened": "2026-12-16T04:57:18Z",
+    "prMerged": "2026-12-16T05:24:12Z"
+  },
+  {
+    "key": "GD-14",
+    "summary": "Port the panes design with palettes, themes and keys",
+    "agent": "Claude (cloud agent)",
+    "reviewer": "Giri",
+    "risk": "medium",
+    "prOpened": "2026-12-16T05:01:32Z",
+    "prMerged": "2026-12-16T05:27:08Z"
+  },
+  {
+    "key": "GD-11",
+    "summary": "List projects in the projects pane",
+    "agent": "Claude (cloud agent)",
+    "reviewer": "Giri",
+    "risk": "medium",
+    "prOpened": "2026-12-16T05:02:45Z",
+    "prMerged": "2026-12-16T05:30:03Z"
+  },
+  {
+    "key": "GD-12",
+    "summary": "Add the project detail page",
+    "agent": "Claude (cloud agent)",
+    "reviewer": "Giri",
+    "risk": "medium",
+    "prOpened": "2026-12-16T05:03:36Z",
+    "prMerged": "2026-12-16T05:32:42Z"
+  },
+  {
+    "key": "GD-19",
+    "summary": "Add writing: panes, post pages and roundup log",
+    "agent": "Claude (cloud agent)",
+    "reviewer": "Giri",
+    "risk": "medium",
+    "prOpened": "2026-12-16T05:06:01Z",
+    "prMerged": "2026-12-16T05:36:04Z"
+  },
+  {
+    "key": "GD-13",
+    "summary": "Add the factory provenance page",
+    "agent": "Claude (cloud agent)",
+    "reviewer": "Giri",
+    "risk": "medium",
+    "prOpened": "2026-12-16T05:07:34Z",
+    "prMerged": "2026-12-16T05:38:50Z"
+  },
+  {
+    "key": "GD-16",
+    "summary": "Publish a deploy stamp for verification",
+    "agent": "Claude (cloud agent)",
+    "reviewer": "Giri",
+    "risk": "high",
+    "prOpened": "2026-12-16T05:08:38Z",
+    "prMerged": "2026-12-16T05:41:21Z"
+  },
+  {
+    "key": "GD-20",
+    "summary": "Add giri.co, LinkedIn and cal.com links",
+    "agent": "Claude (cloud agent)",
+    "reviewer": "Giri",
+    "risk": "medium",
+    "prOpened": "2026-12-16T05:26:26Z",
+    "prMerged": "2026-12-16T05:42:02Z"
   }
 ]
