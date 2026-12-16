@@ -50,6 +50,10 @@ AXE_RUN = """async (tags) => {
 
 # Fixed routes, including not-found cases. Data-driven routes are added in page_urls().
 ROUTES = ["/", "/factory", "/projects/no-such-project", "/writing/no-such-post", "/no-such-page"]
+# The site stores the palette and theme in localStorage under these keys. Every
+# palette is checked on the home page in both modes; other routes use the default.
+PALETTES = ["amber", "nord", "gruvbox", "rosepine"]
+SET_PREFERENCES = "([palette, theme]) => { try { localStorage.setItem('palette', palette); localStorage.setItem('theme', theme); } catch (e) {} }"
 
 
 class SiteHandler(SimpleHTTPRequestHandler):
@@ -153,23 +157,27 @@ def main() -> int:
     try:
         with sync_playwright() as playwright:
             browser = launch(playwright, args.chrome)
-            for scheme in ("light", "dark"):
+            runs = [(scheme, "amber", page_urls(pages)) for scheme in ("light", "dark")]
+            runs += [(scheme, palette, [("/", "dist/index.html")]) for scheme in ("light", "dark") for palette in PALETTES[1:]]
+            for scheme, palette, urls in runs:
                 context = browser.new_context(color_scheme=scheme, bypass_csp=True)
-                for url, source in page_urls(pages):
+                context.add_init_script(script=f"({SET_PREFERENCES})({json.dumps([palette, scheme])})")
+                mode = f"{scheme} mode, {palette}"
+                for url, source in urls:
                     problems, violations = check_page(context, base, url, str(axe))
                     for problem in problems:
-                        report("error", f"{url} in {scheme} mode: {problem}", file=source, title="Browser check")
+                        report("error", f"{url} in {mode}: {problem}", file=source, title="Browser check")
                     for v in violations:
                         examples = ", ".join(v["targets"])
                         report(
                             "error",
-                            f"{url} in {scheme} mode: {v['help']} [{v['id']}, {v['impact']}] "
+                            f"{url} in {mode}: {v['help']} [{v['id']}, {v['impact']}] "
                             f"on {v['count']} element(s), such as {examples}. {v['helpUrl']}",
                             file=source,
                             title="Accessibility",
                         )
                     failures += len(problems) + len(violations)
-                    rows.append(f"| `{url}` | {scheme} | {len(violations)} | {len(problems)} |")
+                    rows.append(f"| `{url}` | {mode} | {len(violations)} | {len(problems)} |")
                 context.close()
             browser.close()
     finally:
@@ -180,7 +188,7 @@ def main() -> int:
             [
                 "### Accessibility and console",
                 "",
-                "axe-core rules: WCAG 2.1 A and AA. Each page is checked in light and dark mode.",
+                "axe-core rules: WCAG 2.1 A and AA. Every route in light and dark mode; the home page in every palette.",
                 "",
                 "| Page | Mode | Accessibility violations | Console and request problems |",
                 "| --- | --- | --- | --- |",

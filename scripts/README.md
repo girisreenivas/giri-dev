@@ -15,7 +15,9 @@ not merged, whatever its risk (see the factory rules in Confluence).
 | Declared risk | A declared risk lower than the riskiest changed path, a missing or ambiguous declaration, or autonomy that doesn't match the risk | `check_risk.py` (rules in `risk-policy.json`) | `risk.yml` |
 
 The browser check visits `/`, `/factory`, a not-found route of each kind, and
-one route per entry in `data/projects.json` and `data/posts.json`.
+one route per entry in `data/projects.json` and `data/posts.json`, in light
+and dark mode. The home page is also checked in every palette (nord, gruvbox,
+rosé pine).
 
 ## Run the checks locally
 
