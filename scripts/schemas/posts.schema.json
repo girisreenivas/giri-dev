@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "giri.dev posts",
+  "description": "data/posts.json: essays, artifacts and weekly roundups (GD-19). Each post's body is Markdown in content/writing/<slug>.md.",
+  "type": "array",
+  "x-uniqueBy": "slug",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["slug", "title", "summary", "date", "type"],
+    "properties": {
+      "slug": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+      "title": { "type": "string", "minLength": 1 },
+      "summary": { "type": "string", "minLength": 1 },
+      "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+      "type": { "enum": ["essay", "artifact", "roundup"] },
+      "tags": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+    }
+  }
+}
