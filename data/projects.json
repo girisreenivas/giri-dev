@@ -4,33 +4,54 @@
     "slug": "software-factory",
     "oneLiner": "Customizable end-to-end pipeline from idea to production.",
     "status": "Building",
-    "tags": ["Claude Code", "TypeScript", "GitHub Actions"],
+    "tags": [
+      "Claude Code",
+      "TypeScript",
+      "GitHub Actions"
+    ],
     "whatItDoes": "Takes an idea from a Jira work item to a deployed change: agents write the code, checks grade the risk, and the riskier the change, the more a person reviews it. This site is its first product.",
     "howBuilt": "Jira and Confluence run the work, coding agents build it through the Atlassian MCP server, GitHub Actions checks every pull request, and Vercel deploys it.",
     "links": [
-      { "label": "How this site was built", "url": "/factory" },
-      { "label": "Source on GitHub", "url": "https://github.com/girisreenivas/giri-dev" }
+      {
+        "label": "How this site was built",
+        "url": "/factory"
+      },
+      {
+        "label": "Source on GitHub",
+        "url": "https://github.com/girisreenivas/giri-dev"
+      }
     ]
   },
   {
     "title": "Budget checker",
     "slug": "budget-checker",
     "oneLiner": "Upload monthly transactions, auto-categorize, compare against budget.",
-    "status": "Building",
-    "tags": ["React", "LLM classify", "SQLite"]
+    "status": "Idea",
+    "tags": [
+      "React",
+      "LLM classify",
+      "SQLite"
+    ]
   },
   {
     "title": "Weekly roundup",
     "slug": "weekly-roundup",
     "oneLiner": "Automated digest of what I read and listened to, published to this site.",
-    "status": "Building",
-    "tags": ["Readwise", "Cron", "Markdown"]
+    "status": "Idea",
+    "tags": [
+      "Readwise",
+      "Cron",
+      "Markdown"
+    ]
   },
   {
     "title": "Fit ensemble",
     "slug": "fit-ensemble",
     "oneLiner": "Wardrobe library that suggests outfits by item, event type and weather.",
     "status": "Idea",
-    "tags": ["Vision model", "Weather API"]
+    "tags": [
+      "Vision model",
+      "Weather API"
+    ]
   }
 ]

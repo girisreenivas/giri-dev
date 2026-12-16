@@ -16,6 +16,12 @@ export type Project = {
 
 export const projects = data as Project[];
 
+/** A project gets its own page, and a link from the pane, only when it has something to say beyond its one-liner. */
+export function hasDetails(project: Project): boolean {
+  return Boolean(project.problem || project.whatItDoes || project.howBuilt || project.links?.length);
+}
+
 export function getProject(slug: string | undefined): Project | undefined {
-  return projects.find((p) => p.slug === slug);
+  const project = projects.find((p) => p.slug === slug);
+  return project && hasDetails(project) ? project : undefined;
 }
