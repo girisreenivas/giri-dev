@@ -1,5 +1,6 @@
 import { EmptyLine, Pane } from "../components/Pane";
 import { Layout } from "../components/Layout";
+import { ProjectsPane } from "../components/ProjectsPane";
 import { site } from "../content/site";
 
 export function Home() {
@@ -23,9 +24,7 @@ export function Home() {
       <Pane title="1:writing" id="writing" className="lg:col-span-2 lg:row-span-2">
         <EmptyLine>ls ~/writing: coming soon.</EmptyLine>
       </Pane>
-      <Pane title="2:projects" id="projects">
-        <EmptyLine>ls ~/projects: coming soon.</EmptyLine>
-      </Pane>
+      <ProjectsPane />
       <Pane title="3:roundup.log" id="roundups" className="lg:col-span-3">
         <EmptyLine>tail roundup.log: coming soon.</EmptyLine>
       </Pane>
