@@ -1,0 +1,45 @@
+# Risk check on every pull request (GD-15). It runs again when the description
+# is edited, so correcting the declared risk clears the check.
+# See scripts/README.md and scripts/risk-policy.json.
+name: Risk check
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: risk-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  risk:
+    name: Declared risk
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare the declared risk with the changed paths
+        env:
+          # Passed through the environment, never pasted into the script, so
+          # text in a pull request description cannot run as a command.
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # Judge the pull request with the base branch's copy of the check and
+          # its policy, so a change cannot loosen the rules it is judged by.
+          gate="scripts"
+          if git cat-file -e "$BASE_SHA:scripts/check_risk.py" 2>/dev/null; then
+            mkdir -p "$RUNNER_TEMP/gate"
+            git archive "$BASE_SHA" scripts | tar -x -C "$RUNNER_TEMP/gate"
+            gate="$RUNNER_TEMP/gate/scripts"
+          else
+            echo "::notice title=Risk check::The base branch has no risk check yet, so this run uses the pull request's own copy."
+          fi
+          python3 "$gate/check_risk.py" --base "$BASE_SHA" --head "$HEAD_SHA"

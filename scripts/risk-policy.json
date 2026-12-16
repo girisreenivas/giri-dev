@@ -1,0 +1,18 @@
+{
+  "$comment": "Risk of each changed path, for the risk check. The first rule that matches a path wins, so specific rules come first. 'when': 'added' limits a rule to new files. Levels follow the autonomy table in AGENTS.md: low (L3), medium (L2), high (L1). This file is under scripts/, so changing it is itself a high-risk change.",
+  "rules": [
+    { "paths": [".github/**"], "risk": "high", "why": "CI workflows and repository templates" },
+    { "paths": ["vercel.json", ".vercelignore"], "risk": "high", "why": "Vercel and deploy configuration" },
+    { "paths": ["scripts/schemas/**"], "risk": "medium", "why": "Data formats" },
+    { "paths": ["scripts/**"], "risk": "high", "why": "The checks themselves" },
+    { "paths": ["AGENTS.md", "CLAUDE.md"], "risk": "high", "why": "Instructions every agent follows" },
+    { "paths": ["**/*.js"], "risk": "medium", "why": "Shared JavaScript" },
+    { "paths": ["data/*.json"], "risk": "low", "why": "Data entries; the schema check guards the format" },
+    { "paths": ["**/*.html"], "when": "added", "risk": "low", "why": "A new page" },
+    { "paths": ["**/*.html"], "risk": "medium", "why": "Page structure" },
+    { "paths": ["**/*.css"], "risk": "low", "why": "Styling" },
+    { "paths": ["assets/**"], "risk": "low", "why": "Images and other static files" },
+    { "paths": ["*.md"], "risk": "low", "why": "Documentation" }
+  ],
+  "default": { "risk": "medium", "why": "No rule covers this path yet, so it counts as medium" }
+}

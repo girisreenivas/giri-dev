@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "giri.dev factory log",
+  "description": "data/factory.json: one entry per shipped work item, for the provenance page (GD-13). Spec feature F4.",
+  "type": "array",
+  "x-uniqueBy": "key",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["key", "summary", "agent", "reviewer", "risk", "prOpened", "prMerged"],
+    "properties": {
+      "key": { "type": "string", "pattern": "^GD-[1-9][0-9]*$" },
+      "summary": { "type": "string", "minLength": 1 },
+      "agent": { "type": "string", "minLength": 1 },
+      "reviewer": { "type": "string", "minLength": 1 },
+      "risk": { "enum": ["low", "medium", "high"] },
+      "prOpened": { "$ref": "#/$defs/timestamp" },
+      "prMerged": { "$ref": "#/$defs/timestamp" }
+    }
+  },
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$",
+      "description": "An ISO 8601 date and time with a time zone, such as 2026-12-16T18:05:00Z."
+    }
+  }
+}
