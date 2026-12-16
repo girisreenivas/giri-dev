@@ -1,6 +1,7 @@
-import { EmptyLine, Pane } from "../components/Pane";
+import { Pane } from "../components/Pane";
 import { Layout } from "../components/Layout";
 import { ProjectsPane } from "../components/ProjectsPane";
+import { RoundupPane, WritingPane } from "../components/WritingPanes";
 import { site } from "../content/site";
 
 export function Home() {
@@ -21,13 +22,9 @@ export function Home() {
           ))}
         </p>
       </Pane>
-      <Pane title="1:writing" id="writing" className="lg:col-span-2 lg:row-span-2">
-        <EmptyLine>ls ~/writing: coming soon.</EmptyLine>
-      </Pane>
+      <WritingPane className="lg:col-span-2 lg:row-span-2" />
       <ProjectsPane />
-      <Pane title="3:roundup.log" id="roundups" className="lg:col-span-3">
-        <EmptyLine>tail roundup.log: coming soon.</EmptyLine>
-      </Pane>
+      <RoundupPane className="lg:col-span-3" />
     </Layout>
   );
 }
