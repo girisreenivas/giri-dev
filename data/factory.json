@@ -1,0 +1,20 @@
+[
+  {
+    "key": "GD-10",
+    "summary": "Set up the site skeleton and Vercel deploy",
+    "agent": "Claude (cloud agent)",
+    "reviewer": "Giri",
+    "risk": "high",
+    "prOpened": "2026-12-15T08:28:31Z",
+    "prMerged": "2026-12-16T02:11:19Z"
+  },
+  {
+    "key": "GD-15",
+    "summary": "Add quality checks to every pull request",
+    "agent": "Claude (cloud agent)",
+    "reviewer": "Giri",
+    "risk": "high",
+    "prOpened": "2026-12-15T17:17:45Z",
+    "prMerged": "2026-12-16T04:54:33Z"
+  }
+]

@@ -17,7 +17,13 @@ export function StatusBar() {
         <Link to="/#projects" className="hover:underline">2:projects</Link>
         <Link to="/#roundups" className="hover:underline">3:log</Link>
       </nav>
-      <span className="text-muted-foreground">keys: j/k · enter · t · p</span>
+      <span className="text-muted-foreground">
+        Built by a software factory.{" "}
+        <Link to="/factory" className="text-foreground underline underline-offset-4 hover:text-primary">
+          See how.
+        </Link>
+      </span>
+      <span className="hidden text-muted-foreground md:inline">keys: j/k · enter · t · p</span>
       <span className="ml-auto flex items-center gap-4">
         <button type="button" onClick={cyclePalette} className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground" title="Switch to the next palette (p)">
           <span aria-hidden="true" className="flex gap-0.5">
