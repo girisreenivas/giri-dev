@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """HTML validation for giri.dev.
 
-Runs html-validate, with the rules in scripts/htmlvalidate.json, on every page
-the site serves. Needs Node.js 20 or later; npx fetches the pinned version.
+Runs html-validate, with the rules in scripts/htmlvalidate.json, on every HTML
+file in the built site (dist/). Needs Node.js 20 or later; npx fetches the pinned version.
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ def main() -> int:
         return 1
 
     proc = subprocess.run(
-        [npx, "--yes", HTML_VALIDATE, "--config", CONFIG, "--formatter", "json", *pages],
+        [npx, "--yes", HTML_VALIDATE, "--config", CONFIG, "--formatter", "json", *[f"dist/{p}" for p in pages]],
         cwd=ROOT,
         capture_output=True,
         text=True,

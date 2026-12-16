@@ -1,8 +1,9 @@
 """Shared helpers for the giri.dev checks.
 
-The site is whatever Vercel serves: every file in the repository except the
-paths listed in .vercelignore. The checks apply the same rule, so they look at
-exactly the pages and files a visitor can reach.
+The site is what Vercel serves: the dist/ folder that `npm run build` writes.
+The checks run against that folder, so they look at exactly the pages and files
+a visitor can reach. Extensionless paths are client routes, which vercel.json
+rewrites to index.html.
 """
 
 from __future__ import annotations
@@ -78,10 +79,29 @@ def repo_files(root: Path = ROOT) -> list[str]:
     return sorted({path for path in out.split("\0") if path and (root / path).is_file()})
 
 
-def site_files(suffix: str = "", root: Path = ROOT) -> list[str]:
-    """Repository-relative paths of the files Vercel serves, optionally filtered by suffix."""
-    patterns = ignore_patterns(root)
-    return [path for path in repo_files(root) if path.endswith(suffix) and is_served(path, patterns)]
+SITE_DIR = ROOT / "dist"
+
+
+def site_files(suffix: str = "") -> list[str]:
+    """Paths, relative to dist/, of the files Vercel serves: the output of `npm run build`.
+
+    Exits with an error if the site hasn't been built, so a check never passes on
+    an empty folder.
+    """
+    if not (SITE_DIR / "index.html").is_file():
+        report("error", "dist/index.html not found. Run `npm ci && npm run build` before the checks.")
+        raise SystemExit(1)
+    return sorted(
+        path.relative_to(SITE_DIR).as_posix()
+        for path in SITE_DIR.rglob("*")
+        if path.is_file() and path.name.endswith(suffix)
+    )
+
+
+def is_app_route(path: str) -> bool:
+    """Extensionless paths are client routes: vercel.json rewrites them to index.html."""
+    last = path.rstrip("/").rsplit("/", 1)[-1]
+    return "." not in last
 
 
 IN_ACTIONS = os.environ.get("GITHUB_ACTIONS") == "true"

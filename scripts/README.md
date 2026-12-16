@@ -1,26 +1,31 @@
 # Checks
 
-Every pull request runs five checks. Each shows as its own check on the pull
+Every pull request runs five checks. HTML, links and the browser check first
+build the site (`npm ci && npm run build`) and check `dist/`, which is what
+Vercel serves. Each shows as its own check on the pull
 request, and a failing check marks the pull request red. A red pull request is
 not merged, whatever its risk (see the factory rules in Confluence).
 
 | Check | What fails it | Script | Workflow |
 | --- | --- | --- | --- |
-| HTML validation | Invalid markup on any page the site serves | `check_html.py` (html-validate, rules in `htmlvalidate.json`) | `quality.yml` |
-| Broken links | A local link or asset that doesn't resolve to a served file, or a `#fragment` with no matching id | `check_links.py` | `quality.yml` |
+| HTML validation | Invalid markup in the built HTML | `check_html.py` (html-validate, rules in `htmlvalidate.json`) | `quality.yml` |
+| Broken links | A local link or asset that isn't in the build, or a `#fragment` with no matching id | `check_links.py` | `quality.yml` |
 | Data schema | A `data/*.json` file that doesn't parse, doesn't match `schemas/<name>.schema.json`, or has no schema | `check_data.py` | `quality.yml` |
-| Accessibility and console | An axe-core WCAG 2.1 A or AA violation in light or dark mode, a console error, or a same-origin request that fails | `check_browser.py` | `quality.yml` |
+| Accessibility and console | An axe-core WCAG 2.1 A or AA violation on any route, in light or dark mode, a console error, or a same-origin request that fails | `check_browser.py` | `quality.yml` |
 | Declared risk | A declared risk lower than the riskiest changed path, a missing or ambiguous declaration, or autonomy that doesn't match the risk | `check_risk.py` (rules in `risk-policy.json`) | `risk.yml` |
 
-`scripts/` is listed in `.vercelignore`, so none of this is served by the site.
+The browser check visits `/`, `/factory`, a not-found route of each kind, and
+one route per entry in `data/projects.json` and `data/posts.json`, in light
+and dark mode. The home page is also checked in every palette (nord, gruvbox,
+rosé pine).
 
 ## Run the checks locally
 
-From the repository root:
+From the repository root, after `npm ci && npm run build`:
 
 ```sh
 python3 scripts/check_links.py
-python3 scripts/check_html.py      # needs Node.js 20 or later
+python3 scripts/check_html.py
 
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r scripts/requirements-data.txt -r scripts/requirements-browser.txt
@@ -41,12 +46,12 @@ lower. Declaring a higher risk than needed is allowed.
 
 | Paths | Risk |
 | --- | --- |
-| `.github/`, `vercel.json`, `.vercelignore`, `scripts/` (except schemas), `AGENTS.md`, `CLAUDE.md` | high |
-| JavaScript, changes to existing pages, `scripts/schemas/` (data formats), anything no rule covers | medium |
-| `data/*.json` entries, new pages, CSS, images, Markdown docs | low |
+| `.github/`, `vercel.json`, `.vercelignore`, dependencies and build configuration, `scripts/` (except schemas), `AGENTS.md`, `CLAUDE.md` | high |
+| `src/` components and app code, `scripts/schemas/` (data formats), anything no rule covers | medium |
+| `data/*.json` entries, `content/` posts, CSS, `public/` files, Markdown docs | low |
 
-A path can't tell a copy edit from a structural change, so edits to existing
-pages count as medium. Keep copy in data files to keep copy edits low risk.
+A path can't tell a copy edit from a structural change, so changes in `src/`
+count as medium. Keep copy in data files to keep copy edits low risk.
 
 In CI the risk check runs the base branch's copy of `check_risk.py` and
 `risk-policy.json`, so a pull request can't loosen the check that judges it.
@@ -64,12 +69,9 @@ same pull request. Schema changes count as medium risk.
 
 - External links are not fetched. Most go to Jira or the private repository,
   which need a login.
-- Links that JavaScript adds at runtime are not followed. The browser check
-  still fails if a script, style or data file fails to load.
-- GitHub can't block merging on a red check here. Branch protection and
-  rulesets need GitHub Pro or a public repository, so for now the factory
-  rules forbid merging a red pull request. The same limit rules out
-  auto-merge for low-risk changes.
+- Links that React renders are not followed by the link check. The browser
+  check visits every route and fails if a script, style or data file fails to
+  load.
 - The declared risk comes from the pull request itself. The risk label on the
   Jira work item is not compared yet, because that needs a Jira API token in
   GitHub secrets.

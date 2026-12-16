@@ -6,13 +6,16 @@ factory on Jira, with people and coding agents working from one board.
 - Hosting: Vercel. Every pull request gets a preview deployment; `main` deploys to production.
 - How agents work in this repository: [AGENTS.md](AGENTS.md)
 
-## Preview locally
+## Run locally
 
 ```sh
-python3 -m http.server 8000
+npm ci
+npm run dev      # http://localhost:5173
+npm run build    # writes dist/, which Vercel serves
 ```
 
-Then open http://localhost:8000.
+React, TypeScript, Tailwind CSS and Vite. The design is ported from a Lovable
+prototype ("Terminal · panes"). Checks: [scripts/README.md](scripts/README.md).
 
 ## How changes ship
 
