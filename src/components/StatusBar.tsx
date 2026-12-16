@@ -24,6 +24,9 @@ export function StatusBar() {
         </Link>
       </span>
       <span className="hidden text-muted-foreground md:inline">keys: j/k · enter · t · p</span>
+      <a href="/status.json" className="text-hl3 hover:underline" title="What's deployed: commit, time and work items">
+        deployed {__BUILD__.deployedAt.slice(0, 10)} · {__BUILD__.shortSha}
+      </a>
       <span className="ml-auto flex items-center gap-4">
         <button type="button" onClick={cyclePalette} className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground" title="Switch to the next palette (p)">
           <span aria-hidden="true" className="flex gap-0.5">
